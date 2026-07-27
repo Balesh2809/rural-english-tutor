@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mitra - English Learning Chatbot</title>
+  <style>
+    :root {
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --primary: #2563eb;
+      --bot-msg: #e0e7ff;
+      --chip-bg: #f1f5f9;
+    }
+
+    body.high-contrast {
+      --bg: #000000;
+      --card: #121212;
+      --text: #ffffff;
+      --primary: #facc15;
+      --bot-msg: #262626;
+      --chip-bg: #333333;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 15px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 650px;
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      height: 88vh;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
+    }
+
+    header h2 { margin: 0; font-size: 1.3rem; }
+
+    .quick-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 0;
+    }
+
+    .chip {
+      background: var(--chip-bg);
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #chat-box {
+      flex: 1;
+      overflow-y: auto;
+      margin: 10px 0;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg {
+      padding: 12px 16px;
+      border-radius: 12px;
+      max-width: 82%;
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+
+    .user {
+      align-self: flex-end;
+      background-color: var(--primary);
+      color: #ffffff;
+      border-bottom-right-radius: 2px;
+    }
+    body.high-contrast .user { color: #000000; }
+
+    .bot {
+      align-self: flex-start;
+      background-color: var(--bot-msg);
+      border-bottom-left-radius: 2px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      background: var(--card);
+      color: var(--text);
+    }
+
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .action-btn {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container" role="main">
+  <header>
+    <h2>📚 Mitra English Tutor</h2>
+    <button onclick="toggleContrast()" aria-label="Toggle Contrast">🌓 Contrast</button>
+  </header>
+
+  <!-- Quick Action Chips for Rural Students -->
+  <div class="quick-chips">
+    <button class="chip" onclick="quickSend('Hindi to English: How do I say \'I am studying\'?')">🇮🇳 Hindi $\rightarrow$ English</button>
+    <button class="chip" onclick="quickSend('Give me a fun English Quiz!')">🎯 English Quiz</button>
+    <button class="chip" onclick="quickSend('Check my grammar: He go to school everyday')">✍️ Grammar Check</button>
+  </div>
+
+  <div id="chat-box" aria-live="polite">
+    <div class="msg bot">Namaste! 👋 I am Mitra. Ask me anything in English, Hindi, or Hinglish! Tap 🎙️ to talk.</div>
+  </div>
+
+  <div class="input-group">
+    <button type="button" onclick="startVoiceInput()" aria-label="Speak">🎙️</button>
+    <input type="text" id="user-input" placeholder="Type in English/Hindi or click 🎙️..." aria-label="Type message">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<script>
+  function toggleContrast() {
+    document.body.classList.toggle("high-contrast");
+  }
+
+  function playAudio(text) {
+    const cleanText = text.replace(/<[^>]*>?/gm, '');
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.lang = 'en-US';
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function startVoiceInput() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("Voice input is not supported on this browser.");
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-IN'; // Set to Indian English/Hindi support
+    recognition.start();
+
+    recognition.onresult = function(event) {
+      document.getElementById("user-input").value = event.results[0][0].transcript;
+    };
+  }
+
+  function quickSend(promptText) {
+    document.getElementById("user-input").value = promptText;
+    sendMessage();
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById("user-input");
+    const chatBox = document.getElementById("chat-box");
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    const userMsg = document.createElement("div");
+    userMsg.className = "msg user";
+    userMsg.innerText = text;
+    chatBox.appendChild(userMsg);
+    input.value = "";
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text })
+      });
+
+      const data = await res.json();
+      const reply = data.reply || data.error || "An error occurred.";
+
+      const botMsg = document.createElement("div");
+      botMsg.className = "msg bot";
+      botMsg.innerHTML = reply.replace(/\n/g, '<br>') + `<br><button class="action-btn" onclick="playAudio(\`${reply.replace(/`/g, '\\`').replace(/\n/g, ' ')}\`)">🔊 Listen Pronunciation</button>`;
+      chatBox.appendChild(botMsg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+    } catch (err) {
+      alert("Error connecting to server!");
+    }
+  }
+</script>
+
+</body>
+</html>
